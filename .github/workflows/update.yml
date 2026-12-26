@@ -1,0 +1,43 @@
+name: Update TW ETF snapshots
+on:
+  workflow_dispatch:
+  schedule:
+    # Asia/Taipei (UTC+8), Monday-Friday, 16:10.
+    - cron: '10 8 * * 1-5'
+permissions:
+  contents: write
+concurrency:
+  group: tw-etf-snapshot-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - run: node --test tests/test_analysis.cjs
+      - name: Collect and archive
+        id: collect
+        continue-on-error: true
+        run: python scripts/collector.py
+      - name: Verify data files
+        run: python scripts/verify.py
+      - name: Commit snapshots and status
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          if ! git diff --cached --quiet; then
+            git commit -m "Update TW ETF snapshots"
+            git push
+          fi
+      - name: Report failed collection after saving status
+        if: steps.collect.outcome == 'failure'
+        run: exit 1

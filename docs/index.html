@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台股 ETF 動能 | TW ETF Flow</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+<script src="analysis.js" defer></script>
+<script src="xlsx.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="brand"><span class="mark" aria-hidden="true">↗</span><div><h1>台股 ETF 動能</h1><p>TW ETF Flow</p></div></div>
+  <div class="statushead"><span id="runstate" class="pill">載入中</span><span id="update">—</span><span class="version">v1.0.0 · Pages.1</span></div>
+</header>
+<main>
+  <section class="overview" aria-label="資料概況">
+    <article><div class="label">最新 ETF 資料日</div><strong id="latest">—</strong><small id="coverage">等待快照索引</small></article>
+    <article><div class="label">加權指數收盤</div><strong id="taiex">—</strong><small id="taiexDate">TWSE</small></article>
+    <article><div class="label">最新日 ETF 淨流量</div><strong id="net">—</strong><small>單位：新台幣億元</small></article>
+    <article><div class="label">歷史快照</div><strong id="days">—</strong><small id="range">檔案日期區間</small></article>
+  </section>
+  <div id="sourceAlert" class="alert" hidden></div>
+  <nav class="tabs" aria-label="分析功能">
+    <button data-tab="index" class="selected">指數型 ETF</button>
+    <button data-tab="income">收益型 ETF</button>
+    <button data-tab="growth">主動成長 ETF</button>
+    <button data-tab="single">個別 ETF</button>
+    <button data-tab="rank">期間淨流量 Top 10</button>
+    <button data-tab="daily">每日報告</button>
+    <button data-tab="compare">比較報告</button>
+  </nav>
+  <section class="panel">
+    <div class="section-head"><div><h2 id="title">指數型ETF動能</h2><p id="subtitle">加權指數與 ETF 申購贖回資金差</p></div><button id="export" class="secondary" disabled>下載 Excel ↓</button></div>
+    <form id="controls" class="controls"></form>
+    <div id="notice" class="notice" role="status">讀取資料…</div>
+    <div id="analysis"></div>
+  </section>
+  <footer>資料來源：<a href="https://mis.twse.com.tw/stock/data/all_etf.txt" target="_blank" rel="noopener">TWSE MIS ETF</a> · <a href="https://www.twse.com.tw/zh/indices/taiex/mi-5mins-hist.html" target="_blank" rel="noopener">TWSE 加權指數</a>　|　amount = 日變化單位數 × 選用價格/NAV；缺值不視為 0</footer>
+</main>
+</body>
+</html>
