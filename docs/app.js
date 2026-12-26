@@ -79,10 +79,11 @@ function chartConfig(){return {responsive:true,displaylogo:false,scrollZoom:true
 function plotFlow(div,rows,single){
  if(!window.Plotly){div.textContent="互動圖表元件載入失敗；仍可使用下方資料表與 Excel。";return}
  const x=rows.map(r=>dateFormat(r.date)),value=k=>rows.map(r=>r[k]),common={x,hovertemplate:"%{x|%Y-%m-%d}<br>%{y:,.2f}<extra>%{fullData.name}</extra>"};
+ const dayMs=86400000,onlyDay=x.length===1,singleRange=onlyDay?[new Date(Date.parse(x[0]+"T00:00:00Z")-dayMs/2).toISOString(),new Date(Date.parse(x[0]+"T00:00:00Z")+dayMs/2).toISOString()]:null;
  const traces=[{...common,y:value("taiex_close"),name:"加權指數收盤",type:"scatter",mode:"lines+markers",line:{color:"#2169bb",width:2},marker:{size:3},yaxis:"y",xaxis:"x"}];
  if(single)traces.push({...common,y:value("etf_price"),name:single+" 價格/NAV",type:"scatter",mode:"lines+markers",line:{color:"#d3842b",width:2},marker:{size:3},connectgaps:false,yaxis:"y2",xaxis:"x"});
- traces.push({...common,y:value("net_amount_億"),name:"每日 ETF 資金差（多方 - 反向）",type:"bar",marker:{color:value("net_amount_億").map(v=>v>=0?"#37a17d":"#d86c78")},opacity:.8,xaxis:"x2",yaxis:"y3"});
- traces.push({...common,y:value("positive_vs_negative_abs_compare_億"),name:"申購 - 贖回",type:"bar",marker:{color:"rgba(0,0,0,0)",line:{color:"#5b6d98",width:1.5}},opacity:.8,xaxis:"x2",yaxis:"y3"});
+ traces.push({...common,y:value("net_amount_億"),name:"每日 ETF 資金差（多方 - 反向）",type:"bar",width:dayMs*.72,marker:{color:value("net_amount_億").map(v=>v>=0?"#37a17d":"#d86c78")},opacity:.8,xaxis:"x2",yaxis:"y3"});
+ traces.push({...common,y:value("positive_vs_negative_abs_compare_億"),name:"申購 - 贖回",type:"bar",width:dayMs*.34,marker:{color:"rgba(0,0,0,0)",line:{color:"#5b6d98",width:1.5}},opacity:.8,xaxis:"x2",yaxis:"y3"});
  traces.push({...common,y:value("cum_net_amount_億"),name:"累積資金差",type:"scatter",mode:"lines+markers",line:{color:"#6953ac",width:2,dash:"dash"},marker:{size:3},xaxis:"x2",yaxis:"y4"});
  const missing=rows.filter(r=>!C.valid(r.net_amount));if(missing.length)traces.push({x:missing.map(r=>dateFormat(r.date)),y:missing.map(()=>0),name:"缺快照 / 無有效 ETF",type:"scatter",mode:"markers",marker:{symbol:"x",size:8,color:"#a0a9b4"},xaxis:"x2",yaxis:"y3",hovertemplate:"%{x}<br>缺資料，不是 0<extra></extra>"});
  const layout={margin:{l:64,r:72,t:65,b:65},height:570,plot_bgcolor:"#fff",paper_bgcolor:"#fff",font:{family:"Microsoft JhengHei,Noto Sans TC, sans-serif",size:12,color:"#38506b"},
@@ -90,7 +91,7 @@ function plotFlow(div,rows,single){
   xaxis:{type:"date",anchor:"y",showticklabels:false,domain:[0,1],matches:"x2",showgrid:true,gridcolor:"#e8eff6"},
   yaxis:{domain:[.57,1],title:{text:"加權指數"},gridcolor:"#e8eff6",fixedrange:false},
   yaxis2:{overlaying:"y",anchor:"x",side:"right",title:{text:"ETF 價格 / NAV",font:{color:"#d3842b"}},showgrid:false},
-  xaxis2:{type:"date",anchor:"y3",domain:[0,1],gridcolor:"#e8eff6",rangeslider:{visible:false},rangeselector:{buttons:[{count:1,label:"1月",step:"month",stepmode:"backward"},{count:3,label:"3月",step:"month",stepmode:"backward"},{step:"all",label:"全部"}],x:0,y:.53}},
+  xaxis2:{type:"date",anchor:"y3",domain:[0,1],gridcolor:"#e8eff6",tickformat:"%m/%d",...(onlyDay?{range:singleRange,dtick:dayMs,tick0:x[0]}:{}),rangeslider:{visible:false},rangeselector:{buttons:[{count:1,label:"1月",step:"month",stepmode:"backward"},{count:3,label:"3月",step:"month",stepmode:"backward"},{step:"all",label:"全部"}],x:0,y:.53}},
   yaxis3:{domain:[0,.43],title:{text:"單日資金量（億）"},gridcolor:"#e8eff6",zeroline:true,zerolinecolor:"#9daec0"},
   yaxis4:{overlaying:"y3",anchor:"x2",side:"right",title:{text:"累積資金量（億）",font:{color:"#6953ac"}},showgrid:false}};
  return Plotly.newPlot(div,traces,layout,chartConfig());
